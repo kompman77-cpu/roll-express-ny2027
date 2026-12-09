@@ -2,161 +2,206 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>С Новым 2027 годом!</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body {
-    width:100%; height:100%;
-    height:100dvh; /* iOS: страница дорастает до нижнего края */
-    overflow:hidden;
-    background:#0d2140 url("new-year-1.webp") center/cover no-repeat fixed;
-    font-family:"Segoe Script","Comic Sans MS","PT Sans",cursive,sans-serif;
-    overscroll-behavior:none;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom);
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+  body {
+    background: #12305e url("new-year-1.webp") center / cover no-repeat fixed;
   }
-  /* снег */
-  .snow { position:fixed; inset:0; pointer-events:none; z-index:1; }
-  .flake { position:absolute; top:-5vh; color:#fff; opacity:.8; animation:fall linear infinite; text-shadow:0 0 4px rgba(255,255,255,.6); }
-  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  @supports (height: 100dvh) {
+    body { background-attachment: fixed; }
+  }
 
+  /* ---------- ШАГ 1: ВКЛЮЧИТЕ ЗВУК ---------- */
+  #soundStage {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(8, 16, 40, .55);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: opacity .8s ease;
+  }
+  #soundStage.hide { opacity: 0; pointer-events: none; }
+  .sound-box {
+    background: rgba(255,253,247,.94);
+    border: 2px solid rgba(176,139,62,.8);
+    border-radius: 18px;
+    padding: 7% 9%;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5);
+    max-width: min(86vw, 420px);
+  }
+  .sound-icon {
+    font-size: clamp(40px, 12vw, 64px);
+    display: block;
+    animation: sound-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes sound-pulse { 0%,100% { transform: scale(1); opacity:.85; } 50% { transform: scale(1.18); opacity:1; } }
+  .sound-title {
+    margin-top: 10px;
+    font-size: clamp(19px, 5.4vw, 28px);
+    color: #2c3a1c; font-weight: bold; letter-spacing: .02em;
+  }
+  .sound-sub {
+    margin-top: 8px;
+    font-size: clamp(13px, 3.6vw, 16px);
+    color: #7a6a4a; font-style: italic;
+    animation: hint-pulse 2s ease-in-out infinite;
+  }
+  @keyframes hint-pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+
+  /* ---------- ШАГ 2: ОТКРЫТКА ---------- */
+  :root { --card-w: min(84vw, 52vh); }
+  @supports (height: 100dvh) {
+    :root { --card-w: min(84vw, 52dvh); }
+  }
   .scene {
-    position:relative; z-index:2;
-    width:100%; height:100%;
-    display:flex; align-items:center; justify-content:center;
-    perspective:1800px;
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1200px; z-index: 2;
+    opacity: 0; pointer-events: none;
+    transition: opacity .9s ease .2s;
   }
-  /* ОТКРЫТКА: вертикальные пропорции обложки 330x480.
-     В вертикальном экране растёт по высоте (фон виден по бокам),
-     в горизонтальном — ужимается по высоте (фон виден по бокам). */
+  body.stage-card .scene { opacity: 1; pointer-events: auto; }
+  .tilt-wrap {
+    transform-style: preserve-3d;
+    transition: transform .2s ease-out;
+    will-change: transform;
+  }
   .card {
-    --u:3px; /* базовая единица = 1% ширины открытки, пересчитывается в JS */
-    position:relative;
-    aspect-ratio:330/480;
-    height:min(96dvh, calc(96vw * 480 / 330));
-    width:auto;
-    transform-style:preserve-3d;
-    transition:transform 1.6s cubic-bezier(.4,.1,.2,1);
+    position: relative;
+    width: var(--card-w);
+    aspect-ratio: 11 / 16;
+    max-height: 86vh;
+    opacity: 0;
   }
-  .card-inner {
-    position:absolute; inset:0;
-    transform-style:preserve-3d;
+  body.stage-card .card {
+    animation: card-in 1s ease-out .5s both, card-breathe 4s ease-in-out 1.6s infinite;
   }
-  /* СТРАНИЦА ВНУТРИ */
+  @keyframes card-in { from { opacity: 0; transform: translateY(26px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes card-breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  .card::before {
+    content: ""; position: absolute; inset: -10px;
+    background: #fff; border-radius: 18px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.55);
+    z-index: -1;
+  }
+
   .page {
-    position:absolute; inset:0;
-    background:#fdfaf3 url("pattern.webp");
-    background-size:110px;
-    border-radius:10px;
-    box-shadow:0 12px 48px rgba(0,0,0,.55), 0 0 0 4px #f4e6c8, 0 0 0 7px #c9a13b;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-    padding:calc(var(--u)*9) calc(var(--u)*8);
-    text-align:center;
-    backface-visibility:hidden;
+    position: absolute; inset: 0;
+    background: #f6eeda url("pattern.webp") center / cover;
+    border-radius: 12px;
+    padding: 7% 8%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    opacity: 0; transition: opacity .9s ease .5s;
   }
   .page::before {
-    content:""; position:absolute; inset:calc(var(--u)*4);
-    border:1px solid rgba(201,161,59,.55);
-    border-radius:6px; pointer-events:none;
+    content: ""; position: absolute; inset: 4%;
+    border: 1px solid rgba(176,139,62,.65); border-radius: 8px;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,.9);
+    pointer-events: none;
   }
+  .card.open .page { opacity: 1; }
+
+  .cover {
+    position: absolute; inset: 0;
+    background: #14532d url("front-bg.jpg") center / cover;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    border: 4px solid #fff;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 1.6s cubic-bezier(.6,.05,.28,1);
+    backface-visibility: hidden;
+    cursor: pointer;
+  }
+  .card.open .cover { transform: rotateY(-155deg); }
+
+  .cover-hint {
+    position: absolute; left: 50%; bottom: 7%;
+    transform: translateX(-50%);
+    background: rgba(255,253,247,.9);
+    color: #2c3a1c;
+    font-size: calc(var(--card-w) * .044);
+    padding: .55em 1.1em;
+    border-radius: 999px;
+    border: 1px solid rgba(176,139,62,.7);
+    white-space: nowrap;
+    animation: hint-pulse 2.2s ease-in-out infinite;
+  }
+
+  /* ---------- СОДЕРЖИМОЕ СТРАНИЦЫ ---------- */
   .dear {
-    font-size:calc(var(--u)*5.4);
-    color:#8a5a2b; margin-bottom:calc(var(--u)*5);
-    font-weight:bold;
+    font-size: calc(var(--card-w) * .058);
+    color: #2c5d3f; font-weight: bold; margin-bottom: 6%;
   }
   .greeting {
-    font-size:calc(var(--u)*5.2);
-    line-height:1.55;
-    color:#4a3520;
-    white-space:pre-wrap;
-    max-width:100%;
-    overflow-wrap:break-word;
-    min-height:calc(var(--u)*22);
+    font-size: calc(var(--card-w) * .047);
+    color: #24331c; line-height: 1.6;
+    white-space: pre-line; max-width: 100%;
   }
-  .caret {
-    display:inline-block; width:2px; /* тонкая черта вместо жёлтой полосы */
-    height:1em; background:#c9a13b;
-    vertical-align:-0.15em; margin-left:2px;
-    animation:blink 1s steps(1) infinite;
+  .greeting .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: #b08b3e;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink .85s step-end infinite;
   }
-  @keyframes blink { 50% { opacity:0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+
   .signature {
-    margin-top:calc(var(--u)*6);
-    font-size:calc(var(--u)*4.6);
-    letter-spacing:.18em;
-    color:#b3272d; font-weight:bold;
-    opacity:0; transition:opacity 1.2s;
+    margin-top: 7%;
+    font-size: calc(var(--card-w) * .04);
+    color: #b08b3e; letter-spacing: .22em; font-weight: bold;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 1s ease, transform 1s ease;
   }
-  .signature.show { opacity:1; }
+  .signature.show { opacity: 1; transform: translateY(0); }
+  .signature::before, .signature::after { content: "\2744"; color: #7fa8d9; margin: 0 .5em; letter-spacing: 0; }
 
-  /* ОБЛОЖКА */
-  .cover {
-    position:absolute; inset:0;
-    transform-origin:left center;
-    transition:transform 1.6s cubic-bezier(.4,.1,.2,1);
-    z-index:3; cursor:pointer;
-  }
-  .cover-inner {
-    position:absolute; inset:0;
-    background:url("front-bg.jpg") center/cover no-repeat;
-    border-radius:10px;
-    box-shadow:0 12px 48px rgba(0,0,0,.55), 0 0 0 4px #f4e6c8, 0 0 0 7px #c9a13b;
-    backface-visibility:hidden;
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
-    padding-bottom:calc(var(--u)*14);
-  }
-  .cover-hint {
-    font-size:calc(var(--u)*4.6);
-    color:#fff;
-    text-shadow:0 1px 6px rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.5);
-    text-align:center; line-height:1.7;
-    background:rgba(0,0,0,.32);
-    padding:calc(var(--u)*2.4) calc(var(--u)*5);
-    border-radius:999px;
-    animation:pulse 1.8s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:.75;} 50%{opacity:1;} }
-
-  .open .cover { transform:rotateY(-165deg); }
-  .open .cover-inner { box-shadow:none; }
-
+  /* ---------- КНОПКА ПЕРЕЗАПУСКА ---------- */
   .restart {
-    position:fixed; z-index:5;
-    left:50%; bottom:calc(2.5vh + env(safe-area-inset-bottom));
-    transform:translateX(-50%);
-    background:rgba(20,20,30,.72); color:#f4e6c8;
-    border:1px solid #c9a13b; border-radius:999px;
-    padding:10px 22px;
-    font-family:inherit; font-size:15px;
-    opacity:0; pointer-events:none; transition:opacity .8s;
+    position: fixed; right: 14px; bottom: 14px; z-index: 10;
+    background: rgba(8,16,40,.6);
+    border: 1px solid rgba(212,175,55,.6);
+    color: #ffe9a8; font-family: inherit; font-size: 13px;
+    padding: 8px 14px; border-radius: 20px; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .6s ease;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
-  .restart.show { opacity:1; pointer-events:auto; }
+  .restart.show { opacity: 1; pointer-events: auto; }
 </style>
 </head>
 <body>
 
-<div class="snow" id="snow"></div>
+<div id="soundStage">
+  <div class="sound-box">
+    <span class="sound-icon">&#128266;</span>
+    <div class="sound-title">Включите звук</div>
+    <div class="sound-sub">нажмите, чтобы продолжить</div>
+  </div>
+</div>
 
 <div class="scene">
-  <div class="card" id="card">
-    <div class="card-inner">
+  <div class="tilt-wrap" id="tiltWrap">
+    <div class="card" id="card">
       <div class="page">
         <div class="dear" id="dear"></div>
         <div class="greeting" id="greeting"></div>
-        <div class="signature" id="signature">&#10052; РОЛЛ-ЭКСПРЕСС &#10052;</div>
+        <div class="signature" id="signature">РОЛЛ-ЭКСПРЕСС</div>
       </div>
       <div class="cover" id="cover">
-        <div class="cover-inner">
-          <div class="cover-hint">нажмите, чтобы открыть<br>&#128266; включите звук</div>
-        </div>
+        <div class="cover-hint">нажмите, чтобы открыть</div>
       </div>
     </div>
   </div>
 </div>
 
+<canvas id="snow"></canvas>
 <button class="restart" id="restart">открыть заново</button>
 
 <audio id="music" src="song.mp3" loop preload="auto"></audio>
@@ -171,6 +216,7 @@ const SETTINGS = {
 };
 // ==============================================
 
+const soundStage = document.getElementById("soundStage");
 const card = document.getElementById("card");
 const music = document.getElementById("music");
 const restartBtn = document.getElementById("restart");
@@ -188,76 +234,99 @@ if (name && name.trim()) {
   dearEl.textContent = "С Новым " + SETTINGS.year + " годом!";
 }
 
-// масштаб текста: базовая единица = 1% ширины открытки.
-// Пересчитывается при повороте и изменении окна — текст всегда внутри открытки.
-function fitText() {
-  const w = card.getBoundingClientRect().width;
-  if (w > 0) card.style.setProperty("--u", (w / 100) + "px");
+// снег идёт с самого начала
+const cv = document.getElementById("snow");
+const cx = cv.getContext("2d");
+let flakes = [];
+function resizeSnow() {
+  cv.width = innerWidth * devicePixelRatio;
+  cv.height = innerHeight * devicePixelRatio;
+  const n = Math.min(120, Math.floor(innerWidth / 8));
+  flakes = Array.from({length: n}, () => ({
+    x: Math.random() * cv.width,
+    y: Math.random() * cv.height,
+    r: (Math.random() * 2.2 + .8) * devicePixelRatio,
+    s: (Math.random() * .7 + .3) * devicePixelRatio,
+    drift: Math.random() * 2 - 1
+  }));
 }
-new ResizeObserver(fitText).observe(card);
-window.addEventListener("orientationchange", () => setTimeout(fitText, 300));
-window.addEventListener("resize", fitText);
-fitText();
+resizeSnow();
+addEventListener("resize", resizeSnow);
+addEventListener("orientationchange", resizeSnow);
+(function snowLoop() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  cx.fillStyle = "rgba(255,255,255,.85)";
+  for (const f of flakes) {
+    f.y += f.s; f.x += f.drift * .4;
+    if (f.y > cv.height) { f.y = -f.r; f.x = Math.random() * cv.width; }
+    cx.beginPath();
+    cx.arc(f.x, f.y, f.r, 0, 6.28);
+    cx.fill();
+  }
+  requestAnimationFrame(snowLoop);
+})();
 
-// печатная машинка
-let opened = false, typing = null;
+// лёгкий наклон за курсором (только мышь, без запроса доступа на айфоне)
+const wrap = document.getElementById("tiltWrap");
+function tilt(rx, ry) {
+  wrap.style.transform = "rotateX(" + rx + "deg) rotateY(" + ry + "deg)";
+}
+addEventListener("mousemove", e => {
+  const nx = e.clientX / innerWidth - .5;
+  const ny = e.clientY / innerHeight - .5;
+  tilt(-ny * 8, nx * 8);
+});
+
+// печатающийся текст
+let typing = null;
 function typeGreeting() {
+  greetingEl.innerHTML = "";
+  signatureEl.classList.remove("show");
+  const cursor = document.createElement("span");
+  cursor.className = "cursor";
+  greetingEl.appendChild(cursor);
   const text = SETTINGS.greeting;
   let i = 0;
-  greetingEl.innerHTML = '<span class="caret"></span>';
-  clearInterval(typing);
-  typing = setInterval(() => {
-    if (i >= text.length) {
-      clearInterval(typing);
-      const caret = greetingEl.querySelector(".caret");
-      if (caret) caret.remove();
+  clearTimeout(typing);
+  (function tick() {
+    if (i < text.length) {
+      greetingEl.insertBefore(document.createTextNode(text[i]), cursor);
+      i++;
+      typing = setTimeout(tick, text[i - 1] === "\n" ? 450 : 42);
+    } else {
+      cursor.remove();
       signatureEl.classList.add("show");
-      return;
     }
-    const ch = text[i++];
-    const caret = greetingEl.querySelector(".caret");
-    if (ch === "\n") caret.insertAdjacentHTML("beforebegin", "<br>");
-    else caret.insertAdjacentText("beforebegin", ch);
-  }, 55);
+  })();
 }
 
+// шаг 1 -> шаг 2: звук попросили, показываем пейзаж и открытку
+soundStage.addEventListener("click", () => {
+  soundStage.classList.add("hide");
+  document.body.classList.add("stage-card");
+});
+
+// открытие открытки: обложка отворачивается, играет песня, текст печатается
+let opened = false;
 function openCard() {
   if (opened) return;
   opened = true;
-  fitText();
   card.classList.add("open");
   music.play().catch(() => {});
   setTimeout(typeGreeting, 1400);
   setTimeout(() => restartBtn.classList.add("show"), 3000);
 }
 document.getElementById("cover").addEventListener("click", openCard);
-card.addEventListener("click", openCard);
 
-// заново
+// заново: открытка закрывается, текст сбрасывается
 restartBtn.addEventListener("click", e => {
   e.stopPropagation();
   card.classList.remove("open");
   opened = false;
-  restartBtn.classList.remove("show");
+  greetingEl.innerHTML = "";
   signatureEl.classList.remove("show");
+  restartBtn.classList.remove("show");
 });
-
-// снег
-(function snow() {
-  const box = document.getElementById("snow");
-  const glyphs = ["\u2744", "\u2745", "\u2022"];
-  for (let i = 0; i < 40; i++) {
-    const f = document.createElement("span");
-    f.className = "flake";
-    f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-    f.style.left = Math.random() * 100 + "vw";
-    f.style.fontSize = (8 + Math.random() * 14) + "px";
-    f.style.opacity = 0.35 + Math.random() * 0.55;
-    f.style.animationDuration = (7 + Math.random() * 9) + "s";
-    f.style.animationDelay = (-Math.random() * 10) + "s";
-    box.appendChild(f);
-  }
-})();
 </script>
 </body>
 </html>
